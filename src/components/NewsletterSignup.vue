@@ -13,11 +13,12 @@ const message = ref('');
 async function submit() {
   state.value = 'sending';
   message.value = '';
+  const refCode = new URLSearchParams(window.location.search).get('ref') || '';
   try {
     const res = await fetch(`${endpoint}/subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.value, source: 'steward', website: website.value }),
+      body: JSON.stringify({ email: email.value, source: 'steward', website: website.value, ...(refCode ? { ref: refCode } : {}) }),
     });
     const body = await res.json().catch(() => ({}));
     state.value = res.ok && body.ok ? 'sent' : 'error';
