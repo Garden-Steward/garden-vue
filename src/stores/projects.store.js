@@ -45,16 +45,25 @@ function resolveProjectDocId(store, id) {
     return store.findCached(id)?.documentId || id;
 }
 
-// Projects this browser said "I'm interested" in while signed out. The server
-// can't tell who a signed-out visitor is, so this is what keeps the button on
-// "You're in" after a reload. Undoing interest needs an account.
+// Projects this browser signed up for while signed out. The server can't tell
+// who a signed-out visitor is, so these keep the button's state across reloads.
+// "Pending" = form sent, email link not clicked yet; "in" = link confirmed.
+// Undoing interest needs an account.
 const ANON_INTEREST_KEY = 'anonInterestedProjects';
-function loadAnonInterested() {
+const ANON_PENDING_KEY = 'anonPendingProjects';
+function loadIds(key) {
     try {
-        const ids = JSON.parse(localStorage.getItem(ANON_INTEREST_KEY));
+        const ids = JSON.parse(localStorage.getItem(key));
         return Array.isArray(ids) ? ids : [];
     } catch (e) {
         return [];
+    }
+}
+function saveIds(key, ids) {
+    try {
+        localStorage.setItem(key, JSON.stringify(ids));
+    } catch (e) {
+        // storage unavailable (private mode): in-memory for this visit
     }
 }
 
@@ -65,20 +74,39 @@ export const useProjectsStore = defineStore({
         project: {},
         userProjects: {},
         communityProjects: {},
-        anonInterested: loadAnonInterested()
+        anonInterested: loadIds(ANON_INTEREST_KEY),
+        anonPending: loadIds(ANON_PENDING_KEY)
     }),
     actions: {
         hasAnonInterest(id) {
             return id != null && this.anonInterested.includes(id);
         },
+        hasAnonPending(id) {
+            return id != null && this.anonPending.includes(id) && !this.anonInterested.includes(id);
+        },
+        markAnonPending(id) {
+            if (id == null || this.anonPending.includes(id)) return;
+            this.anonPending = [...this.anonPending, id];
+            saveIds(ANON_PENDING_KEY, this.anonPending);
+        },
         markAnonInterested(id) {
-            if (id == null || this.anonInterested.includes(id)) return;
-            this.anonInterested = [...this.anonInterested, id];
-            try {
-                localStorage.setItem(ANON_INTEREST_KEY, JSON.stringify(this.anonInterested));
-            } catch (e) {
-                // storage unavailable (private mode): in-memory for this visit
+            if (id == null) return;
+            if (!this.anonInterested.includes(id)) {
+                this.anonInterested = [...this.anonInterested, id];
+                saveIds(ANON_INTEREST_KEY, this.anonInterested);
             }
+            if (this.anonPending.includes(id)) {
+                this.anonPending = this.anonPending.filter((p) => p !== id);
+                saveIds(ANON_PENDING_KEY, this.anonPending);
+            }
+        },
+        // The link from the confirmation email: proves the address, then the
+        // server adds them to the project (and garden, if they ticked it).
+        async confirmInterest({ projectId, token, userId, joinGarden }) {
+            const res = await fetchWrapper.post(`${baseUrl}/${projectId}/confirm-interest`, { token, userId, joinGarden });
+            this.markAnonInterested(projectId);
+            if (Array.isArray(res?.interested)) this.patchInterest(projectId, res);
+            return res;
         },
         /** The cached copy of a project, from whichever list holds it. */
         // Accepts either a numeric id or a documentId.

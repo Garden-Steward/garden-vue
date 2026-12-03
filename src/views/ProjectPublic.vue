@@ -1,6 +1,6 @@
 <script setup>
 import { storeToRefs } from 'pinia';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useProjectsStore, useGardensStore, useAuthStore, useAlertStore } from '@/stores';
 import { isProjectVisibleTo } from '@/_config/GardenConfig';
 import { computed, ref, onMounted } from 'vue';
@@ -11,6 +11,7 @@ import { renderMarkdown } from '@/helpers/safe-html';
 import ExpressInterest from '@/components/modals/ExpressInterest.vue';
 
 const route = useRoute();
+const router = useRouter();
 const projectsStore = useProjectsStore();
 const gardensStore = useGardensStore();
 
@@ -76,6 +77,19 @@ const toggleDarkMode = () => {
 
 // Load project data
 projectsStore.getSlug(route.params.projectSlug);
+
+// Arrived from the confirmation email (?confirm=…&u=…&p=…[&g=1]).
+const { confirm, u, p, g } = route.query;
+if (confirm && u && p) {
+  projectsStore.confirmInterest({ projectId: Number(p), token: String(confirm), userId: Number(u), joinGarden: g === '1' })
+    .then((res) => {
+      alertStore.success(res?.joinedGarden
+        ? "Email verified. You're in, and following everything at this garden too."
+        : "Email verified. You're in, and we'll keep you posted.");
+    })
+    .catch((err) => alertStore.error(err?.message || err || 'That link is invalid or has expired.'))
+    .finally(() => router.replace({ query: {} }));
+}
 
 // Load garden data from route params (we have gardenSlug in the URL)
 if (route.params.gardenSlug) {
@@ -256,15 +270,20 @@ const relationIds = (rel) => {
 
 const interestedCount = computed(() => relationIds(project.value?.interested).length);
 
-// Signed out, "in" comes from this browser's record of a submitted form.
+// Signed out, "in" comes from this browser's record of a confirmed link.
 const isInterested = computed(() =>
   user.value
     ? relationIds(project.value?.interested).includes(user.value.id)
     : projectsStore.hasAnonInterest(project.value?.id)
 );
+// Signed out, form sent but the email link not clicked yet.
+const isPending = computed(() => !user.value && projectsStore.hasAnonPending(project.value?.id));
+const interestLabel = computed(() =>
+  isInterested.value ? "You're in" : isPending.value ? 'Check your email' : "I'm interested"
+);
 
 const handleInterest = () => {
-  if (isInterested.value) return; // already in — no-op (button becomes "You're in")
+  if (isInterested.value || isPending.value) return; // already in or waiting on the email link
   if (user.value) {
     toggleInterest();
   } else {
@@ -347,11 +366,11 @@ const hasExpectations = computed(() =>
               <button
                 type="button"
                 class="project-interest-btn"
-                :class="{ 'is-in': isInterested }"
+                :class="{ 'is-in': isInterested || isPending }"
                 :disabled="togglingInterest"
                 @click="handleInterest"
               >
-                {{ isInterested ? "You're in" : "I'm interested" }}
+                {{ interestLabel }}
                 <span v-if="interestedCount" class="project-interest-count">{{ interestedCount }}</span>
               </button>
               <div class="interest-info-wrap">
@@ -460,11 +479,11 @@ const hasExpectations = computed(() =>
               <button
                 type="button"
                 class="project-interest-btn project-interest-btn--lg"
-                :class="{ 'is-in': isInterested }"
+                :class="{ 'is-in': isInterested || isPending }"
                 :disabled="togglingInterest"
                 @click="handleInterest"
               >
-                {{ isInterested ? "You're in" : "I'm interested" }}
+                {{ interestLabel }}
                 <span v-if="interestedCount" class="project-interest-count">{{ interestedCount }}</span>
               </button>
             </section>

@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
-import { useProjectsStore, useAuthStore } from '@/stores';
+import { useProjectsStore, useAuthStore, useAlertStore } from '@/stores';
 import {
     getProjectCategoryBadgeClasses,
     projectReviewLabel,
@@ -13,6 +13,8 @@ import ManageLayout from '@/components/ManageLayout.vue';
 import ExpressInterest from '@/components/modals/ExpressInterest.vue';
 
 const router = useRouter();
+const route = useRoute();
+const alertStore = useAlertStore();
 const projectsStore = useProjectsStore();
 const authStore = useAuthStore();
 const { communityProjects } = storeToRefs(projectsStore);
@@ -49,10 +51,22 @@ const relationIds = (rel) => {
     return (Array.isArray(arr) ? arr : []).map(x => x.id ?? x);
 };
 const interestedCount = (project) => relationIds(project.interested).length;
-// Signed out, "in" comes from this browser's record of a submitted form.
+// Signed out, "in" comes from this browser's record of a confirmed link.
 const isInterested = (project) => user.value
   ? relationIds(project.interested).includes(user.value.id)
   : projectsStore.hasAnonInterest(project.id);
+const isPending = (project) => !user.value && projectsStore.hasAnonPending(project.id);
+
+// Arrived from the confirmation email for a project with no garden page.
+{
+  const { confirm, u, p, g } = route.query;
+  if (confirm && u && p) {
+    projectsStore.confirmInterest({ projectId: Number(p), token: String(confirm), userId: Number(u), joinGarden: g === '1' })
+      .then(() => alertStore.success("Email verified. You're in, and we'll keep you posted."))
+      .catch((err) => alertStore.error(err?.message || err || 'That link is invalid or has expired.'))
+      .finally(() => router.replace({ query: {} }));
+  }
+}
 
 const pitchedBy = (project) => {
     const cb = project.created_by;
@@ -131,7 +145,7 @@ const toggleInterest = async (project) => {
 const handleInterest = (project) => {
   if (user.value) {
     toggleInterest(project);
-  } else if (!isInterested(project)) {
+  } else if (!isInterested(project) && !isPending(project)) {
     // Signed out: ask for an email. Once in, clicks do nothing; leaving
     // a project needs an account.
     interestProject.value = { id: project.id, title: project.title, gardenTitle: project.garden?.title || '' };
@@ -240,7 +254,7 @@ const handleInterest = (project) => {
               :disabled="togglingId === p.id"
               @click="handleInterest(p)"
             >
-              {{ isInterested(p) ? 'Interested ✓' : "I'm interested" }}
+              {{ isInterested(p) ? 'Interested ✓' : isPending(p) ? 'Check your email' : "I'm interested" }}
             </button>
           </div>
         </article>

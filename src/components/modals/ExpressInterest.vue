@@ -27,6 +27,8 @@ const name = ref('');
 const email = ref('');
 const phone = ref('');
 const joinGarden = ref(false);
+const sentTo = ref('');
+const sentGarden = ref(false);
 const isSubmitting = ref(false);
 const isDone = ref(false);
 
@@ -48,7 +50,7 @@ const submit = async () => {
   if (!email.value.trim()) return;
   isSubmitting.value = true;
   try {
-    const res = await fetchWrapper.post(
+    await fetchWrapper.post(
       `${import.meta.env.VITE_API_URL}/api/projects/${props.projectId}/express-interest`,
       {
         name: name.value.trim() || null,
@@ -57,15 +59,11 @@ const submit = async () => {
         joinGarden: !!props.gardenTitle && joinGarden.value
       }
     );
+    sentTo.value = email.value.trim();
+    sentGarden.value = !!props.gardenTitle && joinGarden.value;
     isDone.value = true;
-    projectsStore.markAnonInterested(props.projectId);
-    // Patch the open project (and any cached lists) in place. getAllProjects()
-    // only refreshed the community list, so the project page's count never moved.
-    if (Array.isArray(res?.interested)) {
-      projectsStore.patchInterest(props.projectId, res);
-    }
-    emit('done', res);
-    setTimeout(() => close(), 2000);
+    projectsStore.markAnonPending(props.projectId);
+    emit('done');
   } catch (err) {
     alertStore.error(err?.message || 'Something went wrong. Please try again.');
   } finally {
@@ -90,9 +88,14 @@ const submit = async () => {
           </button>
 
           <div v-if="isDone" class="text-center py-8">
-            <div class="text-4xl mb-3">🌱</div>
-            <h2 class="text-xl font-bold mb-2">You're in!</h2>
-            <p class="text-sm opacity-80">We'll keep you posted on {{ projectTitle || 'this project' }}.</p>
+            <div class="text-4xl mb-3">✉️</div>
+            <h2 class="text-xl font-bold mb-2">Check your email</h2>
+            <p class="text-sm opacity-80 mb-2">We sent a link to <b>{{ sentTo }}</b>.</p>
+            <p class="text-sm opacity-80">
+              Click it to verify your email and start getting updates from
+              {{ projectTitle || 'this project' }}<template v-if="sentGarden"> and {{ gardenTitle }}</template>.
+            </p>
+            <button type="button" class="int-btn mt-6" @click="close">Got it</button>
           </div>
 
           <form v-else @submit.prevent="submit">
