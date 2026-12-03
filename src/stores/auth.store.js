@@ -103,6 +103,14 @@ export const useAuthStore = defineStore({
             this.setSession(jwt, user);
             return user;
         },
+        async requestEmailCode(email) {
+            return fetchWrapper.post(`${baseUrl}/api/auth/email-login/request`, { email: String(email ?? '').trim() });
+        },
+        async verifyEmailCode(email, code) {
+            const { jwt, user } = await fetchWrapper.post(`${baseUrl}/api/auth/email-login/verify`, { email: String(email ?? '').trim(), code: String(code ?? '').trim() });
+            this.setSession(jwt, user);
+            return user;
+        },
         // The stored user is a snapshot from login, so a role changed in Strapi
         // (e.g. promoted to Administrator) wouldn't show until the next login.
         // Plain fetch, not fetchWrapper: a 401/403 here shouldn't log anyone out.

@@ -3,7 +3,7 @@ import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useAuthStore } from '@/stores';
 
 const RESEND_SECONDS = 60;
-const GENERIC_SEND_ERROR = "Couldn't send a code. Try again or use email & password.";
+const GENERIC_SEND_ERROR = "Couldn't send a code. Try again or use a password instead.";
 const INVALID_CODE_ERROR = 'That code is invalid or expired.';
 
 const auth = useAuthStore();
@@ -40,8 +40,23 @@ const formatPhoneNumber = (value) => {
     }
 };
 
+// One field takes a phone number or an email. Anything with a letter or "@"
+// is treated as an email; otherwise it's formatted as a phone number.
+const looksLikeEmail = (value) => /[@a-z]/i.test(value);
+const isEmailContact = computed(() => looksLikeEmail(phoneDisplay.value));
+const contactEmail = computed(() => phoneDisplay.value.trim());
+const onContactInput = (event) => {
+    const value = event.target.value;
+    phoneDisplay.value = looksLikeEmail(value) ? value : formatPhoneNumber(value);
+    if (phoneDisplay.value !== value) event.target.value = phoneDisplay.value;
+};
 const phoneDigits = computed(() => phoneDisplay.value.replace(/\D/g, ''));
-const isValidPhone = computed(() => phoneDigits.value.length === 10);
+const isValidPhone = computed(() => isEmailContact.value
+    ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.value)
+    : phoneDigits.value.length === 10);
+const requestCode = () => isEmailContact.value
+    ? auth.requestEmailCode(contactEmail.value)
+    : auth.requestSmsCode(phoneDigits.value);
 
 let timer = null;
 const startCountdown = () => {
@@ -80,7 +95,7 @@ const submitPhone = async () => {
     isSubmitting.value = true;
     error.value = '';
     try {
-            await auth.requestSmsCode(phoneDigits.value);
+            await requestCode();
             step.value = 'code';
             clearDigits();
             startCountdown();
@@ -94,7 +109,7 @@ const submitPhone = async () => {
 const resend = async () => {
     if (resendRemaining.value > 0 || isSubmitting.value) return;
     try {
-        await auth.requestSmsCode(phoneDigits.value);
+        await requestCode();
         info.value = 'New code sent.';
         error.value = '';
         startCountdown();
@@ -108,7 +123,11 @@ const submitCode = async () => {
     isSubmitting.value = true;
     error.value = '';
     try {
-        await auth.verifySmsCode(phoneDigits.value, codeDigits.value);
+        if (isEmailContact.value) {
+            await auth.verifyEmailCode(contactEmail.value, codeDigits.value);
+        } else {
+            await auth.verifySmsCode(phoneDigits.value, codeDigits.value);
+        }
         auth.finishModalLogin();
     } catch {
         error.value = INVALID_CODE_ERROR;
@@ -237,33 +256,36 @@ onBeforeUnmount(() => {
                     </button>
 
                     <h2 id="login-modal-title" class="login-modal-title">
-                                            {{ step === 'code' ? 'Enter your code' : step === 'email' ? 'Sign in with email' : 'Sign in with your phone' }}
+                                            {{ step === 'code' ? 'Enter your code' : step === 'email' ? 'Sign in with a password' : 'Sign in' }}
                                         </h2>
 
                                         <form v-if="step === 'phone'" @submit.prevent="submitPhone">
                                             <p class="login-modal-subtitle login-modal-subtitle--lead">
-                                                We'll text you a 6-digit code to sign you in. No password needed.
+                                                Enter your phone or email and we'll send you a 6-digit code. No password needed.
                                             </p>
-                                            <label for="login-modal-phone" class="login-modal-label">Phone number</label>
+                                            <label for="login-modal-phone" class="login-modal-label">Phone or email</label>
                                             <input
                                                 id="login-modal-phone"
                                                 ref="phoneInput"
-                                                type="tel"
-                                                autocomplete="tel"
+                                                type="text"
+                                                inputmode="email"
+                                                autocomplete="username"
+                                                autocapitalize="off"
+                                                spellcheck="false"
                                                 :value="phoneDisplay"
-                                                @input="phoneDisplay = formatPhoneNumber($event.target.value)"
-                                                placeholder="(555) 555-5555"
+                                                @input="onContactInput"
+                                                placeholder="(555) 555-5555 or you@example.com"
                                                 class="login-modal-input login-modal-input--phone"
                                             />
                                             <p v-if="error" class="login-modal-error">{{ error }}</p>
                                             <button type="submit" class="login-modal-btn" :disabled="!isValidPhone || isSubmitting">
-                                                {{ isSubmitting ? 'Sending...' : 'Text me a code' }}
+                                                {{ isSubmitting ? 'Sending...' : isEmailContact ? 'Email me a code' : 'Text me a code' }}
                                             </button>
-                                            <button type="button" class="login-modal-link" @click="useEmail">Use email &amp; password instead</button>
+                                            <button type="button" class="login-modal-link" @click="useEmail">Use a password instead</button>
                                         </form>
 
                     <div v-else-if="step === 'code'" class="login-otp-panel">
-                                            <p class="login-modal-subtitle">If that number has an account, we texted a 6-digit code to</p>
+                                            <p class="login-modal-subtitle">If that {{ isEmailContact ? 'email' : 'number' }} has an account, we {{ isEmailContact ? 'emailed' : 'texted' }} a 6-digit code to</p>
                                             <p class="login-otp-phone">{{ phoneDisplay }}</p>
 
                                             <form @submit.prevent="submitCode">
@@ -299,7 +321,7 @@ onBeforeUnmount(() => {
                                                         {{ resendRemaining > 0 ? `Resend in ${resendRemaining}s` : 'Resend code' }}
                                                     </button>
                                                     <span class="login-otp-divider">·</span>
-                                                    <button type="button" class="login-modal-link" @click="useDifferentNumber">Use a different number</button>
+                                                    <button type="button" class="login-modal-link" @click="useDifferentNumber">Use a different phone or email</button>
                                                 </div>
                                                 <button type="button" class="login-modal-link login-otp-other" @click="useEmail">Try another way</button>
                                             </form>
@@ -321,7 +343,7 @@ onBeforeUnmount(() => {
                         />
                         <p v-if="error" class="login-modal-error">{{ error }}</p>
                         <button type="submit" class="login-modal-btn" :disabled="isSubmitting">Log in</button>
-                        <button type="button" class="login-modal-link" @click="usePhone">Use a text code instead</button>
+                        <button type="button" class="login-modal-link" @click="usePhone">Get a code by text or email instead</button>
                     </form>
                 </div>
             </div>
