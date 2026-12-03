@@ -45,15 +45,41 @@ function resolveProjectDocId(store, id) {
     return store.findCached(id)?.documentId || id;
 }
 
+// Projects this browser said "I'm interested" in while signed out. The server
+// can't tell who a signed-out visitor is, so this is what keeps the button on
+// "You're in" after a reload. Undoing interest needs an account.
+const ANON_INTEREST_KEY = 'anonInterestedProjects';
+function loadAnonInterested() {
+    try {
+        const ids = JSON.parse(localStorage.getItem(ANON_INTEREST_KEY));
+        return Array.isArray(ids) ? ids : [];
+    } catch (e) {
+        return [];
+    }
+}
+
 export const useProjectsStore = defineStore({
     id: 'projects',
     state: () => ({
         projects: {},
         project: {},
         userProjects: {},
-        communityProjects: {}
+        communityProjects: {},
+        anonInterested: loadAnonInterested()
     }),
     actions: {
+        hasAnonInterest(id) {
+            return id != null && this.anonInterested.includes(id);
+        },
+        markAnonInterested(id) {
+            if (id == null || this.anonInterested.includes(id)) return;
+            this.anonInterested = [...this.anonInterested, id];
+            try {
+                localStorage.setItem(ANON_INTEREST_KEY, JSON.stringify(this.anonInterested));
+            } catch (e) {
+                // storage unavailable (private mode): in-memory for this visit
+            }
+        },
         /** The cached copy of a project, from whichever list holds it. */
         // Accepts either a numeric id or a documentId.
         findCached(id) {

@@ -49,7 +49,10 @@ const relationIds = (rel) => {
     return (Array.isArray(arr) ? arr : []).map(x => x.id ?? x);
 };
 const interestedCount = (project) => relationIds(project.interested).length;
-const isInterested = (project) => relationIds(project.interested).includes(user.value?.id);
+// Signed out, "in" comes from this browser's record of a submitted form.
+const isInterested = (project) => user.value
+  ? relationIds(project.interested).includes(user.value.id)
+  : projectsStore.hasAnonInterest(project.id);
 
 const pitchedBy = (project) => {
     const cb = project.created_by;
@@ -126,11 +129,11 @@ const toggleInterest = async (project) => {
 };
 
 const handleInterest = (project) => {
-  if (isInterested(project)) {
+  if (user.value) {
     toggleInterest(project);
-  } else if (user.value) {
-    toggleInterest(project);
-  } else {
+  } else if (!isInterested(project)) {
+    // Signed out: ask for an email. Once in, clicks do nothing; leaving
+    // a project needs an account.
     interestProject.value = { id: project.id, title: project.title };
     showInterestModal.value = true;
   }

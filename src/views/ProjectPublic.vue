@@ -256,8 +256,11 @@ const relationIds = (rel) => {
 
 const interestedCount = computed(() => relationIds(project.value?.interested).length);
 
+// Signed out, "in" comes from this browser's record of a submitted form.
 const isInterested = computed(() =>
-  relationIds(project.value?.interested).includes(user.value?.id)
+  user.value
+    ? relationIds(project.value?.interested).includes(user.value.id)
+    : projectsStore.hasAnonInterest(project.value?.id)
 );
 
 const handleInterest = () => {

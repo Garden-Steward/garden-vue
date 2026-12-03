@@ -53,6 +53,7 @@ const submit = async () => {
       }
     );
     isDone.value = true;
+    projectsStore.markAnonInterested(props.projectId);
     // Patch the open project (and any cached lists) in place. getAllProjects()
     // only refreshed the community list, so the project page's count never moved.
     if (Array.isArray(res?.interested)) {
