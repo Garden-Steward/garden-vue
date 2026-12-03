@@ -2,7 +2,7 @@
 import { storeToRefs } from 'pinia';
 import { computed, ref, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useGardenTaskStore } from '@/stores';
+import { useGardenTaskStore, useAuthStore, useAlertStore } from '@/stores';
 import { StrapiBlocks } from 'vue-strapi-blocks-renderer';
 import { ArticleUtils } from '@/helpers/article-utils';
 import PhoneLoginModal from '@/components/modals/PhoneLoginModal.vue';
@@ -107,8 +107,32 @@ const hasAvailableSpots = computed(() => {
   return volunteerCount.value < max;
 });
 
+const authStore = useAuthStore();
+const alertStore = useAlertStore();
+
+// Signed in: sign up as yourself. Signed out: the phone-or-email modal.
+const signUpAsCurrentUser = async () => {
+  try {
+    await gardenTaskStore.rsvpAsUser(task.value.id, authStore.user.id);
+    handleSignUpSuccess();
+    alertStore.success("You're signed up for this task!");
+  } catch (err) {
+    alertStore.error(err?.message || err || 'Could not sign you up. Please try again.');
+  }
+};
+
 const handleSignUp = () => {
-  showPhoneModal.value = true;
+  if (authStore.user) {
+    signUpAsCurrentUser();
+  } else {
+    showPhoneModal.value = true;
+  }
+};
+
+// Email chosen in the sign-up modal: sign in with an emailed code, stay on
+// this page, then sign up.
+const handleUseEmail = (email) => {
+  authStore.openLoginModal(null, { prefill: email, afterLogin: signUpAsCurrentUser });
 };
 
 const closePhoneModal = () => {
@@ -240,6 +264,7 @@ const goBack = () => {
       :dark-mode="isDarkMode"
       @close="closePhoneModal"
       @success="handleSignUpSuccess"
+      @use-email="handleUseEmail"
     />
   </div>
 </template>

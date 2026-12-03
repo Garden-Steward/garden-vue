@@ -17,7 +17,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['close', 'success']);
+const emit = defineEmits(['close', 'success', 'use-email']);
 
 const gardenTaskStore = useGardenTaskStore();
 const alertStore = useAlertStore();
@@ -41,13 +41,20 @@ const formatPhoneNumber = (value) => {
   }
 };
 
+// One field: a phone number (formatted as typed) or an email (anything with
+// a letter or "@").
+const looksLikeEmail = (value) => /[@a-z]/i.test(value);
+const isEmail = computed(() => looksLikeEmail(phoneNumber.value));
+
 const handlePhoneInput = (event) => {
-  const formatted = formatPhoneNumber(event.target.value);
-  phoneNumber.value = formatted;
+  const value = event.target.value;
+  phoneNumber.value = looksLikeEmail(value) ? value : formatPhoneNumber(value);
+  if (phoneNumber.value !== value) event.target.value = phoneNumber.value;
 };
 
-// Validate phone number (10 digits for US)
+// A 10-digit US phone, or a plausible email.
 const isValidPhone = computed(() => {
+  if (isEmail.value) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phoneNumber.value.trim());
   const digits = phoneNumber.value.replace(/\D/g, '');
   return digits.length === 10;
 });
@@ -65,7 +72,14 @@ const close = () => {
 
 const submit = async () => {
   if (!isValidPhone.value) {
-    error.value = 'Please enter a valid 10-digit phone number';
+    error.value = 'Enter a 10-digit phone number or an email';
+    return;
+  }
+  // Email: sign in with an emailed code, then the page signs them up.
+  if (isEmail.value) {
+    const email = phoneNumber.value.trim();
+    close();
+    emit('use-email', email);
     return;
   }
 
@@ -137,23 +151,26 @@ const submit = async () => {
             </div>
             <h2 class="phone-modal-title">Sign Up for Task</h2>
             <p class="phone-modal-subtitle">
-              Enter your phone number to sign up for <strong class="phone-modal-task">{{ taskTitle }}</strong>
+              Enter your phone or email to sign up for <strong class="phone-modal-task">{{ taskTitle }}</strong>
             </p>
           </div>
 
           <!-- Form -->
           <form @submit.prevent="submit" class="space-y-4">
             <div>
-              <label for="phone" class="phone-modal-label">Phone Number</label>
+              <label for="phone" class="phone-modal-label">Phone or email</label>
               <input
                 id="phone"
-                type="tel"
+                type="text"
+                inputmode="email"
+                autocapitalize="off"
+                spellcheck="false"
                 :value="phoneNumber"
                 @input="handlePhoneInput"
-                placeholder="(555) 555-5555"
+                placeholder="(555) 555-5555 or you@example.com"
                 class="phone-modal-input"
                 :class="{ 'phone-modal-input-error': error }"
-                autocomplete="tel"
+                autocomplete="username"
               />
               <p v-if="error" class="phone-modal-error">
                 {{ error }}
@@ -161,7 +178,8 @@ const submit = async () => {
             </div>
 
             <p class="phone-modal-info">
-              You'll receive a text message to confirm your task assignment. Standard messaging rates may apply.
+              <template v-if="isEmail">We'll email you a 6-digit code to sign in, then sign you up.</template>
+              <template v-else>You'll receive a text message to confirm your task assignment. Standard messaging rates may apply.</template>
             </p>
 
             <button
@@ -180,12 +198,12 @@ const submit = async () => {
                 </svg>
                 Sending...
               </span>
-              <span v-else>Sign Me Up</span>
+              <span v-else>{{ isEmail ? 'Email me a code' : 'Sign Me Up' }}</span>
             </button>
           </form>
 
           <!-- Footer info -->
-          <p class="phone-modal-footer">
+          <p v-if="!isEmail" class="phone-modal-footer">
             By signing up, you agree to receive SMS messages about this task.
           </p>
         </div>

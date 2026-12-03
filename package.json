@@ -26,7 +26,8 @@
         "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
         "deploy": "vite build && firebase deploy",
         "seed:setup": "node scripts/seed-setup.js",
-        "seed:duplicate-messages": "node scripts/seed-duplicate-messages.js"
+        "seed:duplicate-messages": "node scripts/seed-duplicate-messages.js",
+        "test:e2e": "playwright test"
     },
     "dependencies": {
         "@fortawesome/fontawesome-free": "^6.6.0",
@@ -52,6 +53,7 @@
         "yup": "^0.32.11"
     },
     "devDependencies": {
+        "@playwright/test": "^1.50",
         "@vitejs/plugin-vue": "^6.0.5",
         "autoprefixer": "^10.4.13",
         "eslint": "^8.5.0",

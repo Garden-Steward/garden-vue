@@ -223,6 +223,11 @@ const onKeydown = (e) => {
 };
 
 onMounted(() => {
+    if (auth.loginPrefill) {
+        const v = String(auth.loginPrefill);
+        phoneDisplay.value = looksLikeEmail(v) ? v.trim() : formatPhoneNumber(v);
+        if (isValidPhone.value) submitPhone();
+    }
     focusStep();
     window.addEventListener('keydown', onKeydown);
 });

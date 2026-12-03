@@ -14,7 +14,11 @@ export const useAuthStore = defineStore({
             accessToken: localStorage.getItem(localStorageTokenKey),
         },
         returnUrl: null,
-        loginModalOpen: false
+        loginModalOpen: false,
+        // Optional: a phone or email to start the modal with (code sent right
+        // away), and something to run once signed in.
+        loginPrefill: null,
+        afterLogin: null
     }),
     getters: {
         isLoggedIn: (state) => !!state.user,
@@ -129,18 +133,28 @@ export const useAuthStore = defineStore({
                 // keep the stored role
             }
         },
-        openLoginModal(returnUrl) {
+        openLoginModal(returnUrl, { prefill = null, afterLogin = null } = {}) {
             this.returnUrl = returnUrl || null;
+            this.loginPrefill = prefill;
+            this.afterLogin = afterLogin;
             this.loginModalOpen = true;
         },
         closeLoginModal() {
             this.loginModalOpen = false;
             this.returnUrl = null;
+            this.loginPrefill = null;
+            this.afterLogin = null;
         },
         finishModalLogin() {
             const target = this.returnUrl;
+            const after = this.afterLogin;
             this.loginModalOpen = false;
             this.returnUrl = null;
+            this.loginPrefill = null;
+            this.afterLogin = null;
+            if (typeof after === 'function') {
+                Promise.resolve().then(after).catch(() => {});
+            }
             if (target) {
                 router.push(target);
             }

@@ -263,6 +263,9 @@ export const useGardenTaskStore = defineStore({
                 })
                 .catch(this.handleError);
         },
+        async rsvpAsUser(taskId, userId) {
+            return fetchWrapper.post(`${baseUrl}/rsvp/${taskId}`, { data: { userId } });
+        },
         async assignTaskViaSMS(taskId, phoneNumber) {
             return fetchWrapper.post(`${baseUrl}/rsvp/${taskId}`, {
                 data: {

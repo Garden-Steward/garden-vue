@@ -45,3 +45,8 @@ Thumbs.db
 /cypress/videos/
 /cypress/screenshots/
 .hermes/
+
+# Playwright
+/test-results/
+/playwright-report/
+/e2e/.outbox.jsonl
