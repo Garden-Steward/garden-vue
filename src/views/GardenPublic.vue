@@ -416,20 +416,30 @@ const gardenProjectsList = computed(() => {
   return list.filter((p) => p?.id && isProjectPubliclyVisible(p));
 });
 
-/** Featured projects first, then most recent. */
-const orderedProjects = computed(() => {
+/** Active (in-progress) projects, featured first then most recent. */
+const activeProjects = computed(() => {
   const byDate = (p) => (p.date_start ? new Date(p.date_start).getTime() : 0);
-  return [...gardenProjectsList.value].sort((a, b) => {
-    const featuredDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
-    return featuredDiff || byDate(b) - byDate(a);
-  });
+  return gardenProjectsList.value
+    .filter((p) => p.review_status === 'APPROVED')
+    .sort((a, b) => {
+      const featuredDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+      return featuredDiff || byDate(b) - byDate(a);
+    });
+});
+
+/** Finished projects, most recent first. */
+const completedProjects = computed(() => {
+  const byDate = (p) => (p.date_start ? new Date(p.date_start).getTime() : 0);
+  return gardenProjectsList.value
+    .filter((p) => p.review_status === 'COMPLETED')
+    .sort((a, b) => byDate(b) - byDate(a));
 });
 
 const projectsToShow = ref(4);
-const visibleProjects = computed(() => orderedProjects.value.slice(0, projectsToShow.value));
-const hasMoreProjects = computed(() => orderedProjects.value.length > projectsToShow.value);
+const visibleProjects = computed(() => activeProjects.value.slice(0, projectsToShow.value));
+const hasMoreProjects = computed(() => activeProjects.value.length > projectsToShow.value);
 const showAllProjects = () => {
-  projectsToShow.value = orderedProjects.value.length;
+  projectsToShow.value = activeProjects.value.length;
 };
 
 const projectLinkProps = (project) => {
@@ -615,14 +625,14 @@ watch(
             <span class="gp-fact-value">{{ gardenSinceLabel }}</span>
           </span>
         </div>
-        <div v-if="gardenProjectsList.length" class="gp-fact">
+        <div v-if="activeProjects.length" class="gp-fact">
           <span class="gp-fact-icon">
             <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10" /><path d="M9 20v-6h6v6" /></svg>
           </span>
           <span class="gp-fact-text">
             <span class="gp-label">Projects</span>
             <button type="button" class="gp-fact-value gp-fact-link gp-fact-button" @click="scrollToSection('projects')">
-              {{ gardenProjectsList.length }} underway
+              {{ activeProjects.length }} underway
             </button>
           </span>
         </div>
@@ -642,11 +652,11 @@ watch(
             <div class="gp-prose gp-prose--plain">{{ garden.description }}</div>
           </section>
 
-          <section v-if="orderedProjects.length" id="projects" class="gp-section">
+          <section v-if="activeProjects.length" id="projects" class="gp-section">
             <div class="gp-section-head">
               <h2 class="gp-h2">What we're working on</h2>
               <span class="gp-muted">
-                {{ orderedProjects.length }} {{ orderedProjects.length === 1 ? 'project' : 'projects' }}
+                {{ activeProjects.length }} {{ activeProjects.length === 1 ? 'project' : 'projects' }}
               </span>
             </div>
             <div class="gp-project-grid">
@@ -681,8 +691,41 @@ watch(
               </component>
             </div>
             <button v-if="hasMoreProjects" type="button" class="gp-btn gp-btn-outline" @click="showAllProjects">
-              Show all {{ orderedProjects.length }} projects
+              Show all {{ activeProjects.length }} projects
             </button>
+          </section>
+
+          <!-- Completed projects -->
+          <section v-if="completedProjects.length" id="completed-projects" class="gp-section">
+            <div class="gp-section-head">
+              <h2 class="gp-h2">Completed</h2>
+              <span class="gp-muted">{{ completedProjects.length }} {{ completedProjects.length === 1 ? 'project' : 'projects' }}</span>
+            </div>
+            <div class="gp-project-grid">
+              <component
+                :is="projectLinkProps(project).to ? 'router-link' : 'div'"
+                v-for="project in completedProjects"
+                :key="project.id"
+                v-bind="projectLinkProps(project)"
+                class="gp-project-card"
+                @click="saveScrollPosition"
+              >
+                <img
+                  v-if="getProjectHeroImage(project)"
+                  :src="getProjectHeroImage(project)"
+                  :alt="project.title || 'Project image'"
+                  class="gp-project-img"
+                />
+                <span v-else class="gp-project-img gp-project-img--empty" aria-hidden="true">
+                  <svg class="gp-icon gp-icon--lg" viewBox="0 0 24 24"><path d="M12 21V11" /><path d="M12 11C12 6 8 4 4 4c0 5 3 7 8 7z" /><path d="M12 13c0-4 3-6 8-6 0 4-3 6-8 6z" /></svg>
+                </span>
+                <span class="gp-project-body">
+                  <span class="gp-project-title">{{ project.title }}</span>
+                  <span v-if="project.short_description || project.description" class="gp-project-desc">{{ truncatePlainText(project.short_description || project.description) }}</span>
+                  <span v-if="projectLinkProps(project).to" class="gp-project-more">View project <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                </span>
+              </component>
+            </div>
           </section>
 
           <!-- Garden Activity (only if there's activity) -->
