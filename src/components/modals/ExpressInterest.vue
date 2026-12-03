@@ -44,7 +44,7 @@ const submit = async () => {
   if (!email.value.trim()) return;
   isSubmitting.value = true;
   try {
-    await fetchWrapper.post(
+    const res = await fetchWrapper.post(
       `${import.meta.env.VITE_API_URL}/api/projects/${props.projectId}/express-interest`,
       {
         name: name.value.trim() || null,
@@ -53,7 +53,12 @@ const submit = async () => {
       }
     );
     isDone.value = true;
-    await projectsStore.getAllProjects(); // refresh counts
+    // Patch the open project (and any cached lists) in place. getAllProjects()
+    // only refreshed the community list, so the project page's count never moved.
+    if (Array.isArray(res?.interested)) {
+      projectsStore.patchInterest(props.projectId, res);
+    }
+    emit('done', res);
     setTimeout(() => close(), 2000);
   } catch (err) {
     alertStore.error(err?.message || 'Something went wrong. Please try again.');
