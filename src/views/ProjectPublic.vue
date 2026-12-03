@@ -488,6 +488,7 @@ const hasExpectations = computed(() =>
           v-model="showInterestModal"
           :project-id="project?.id"
           :project-title="project?.title"
+          :garden-title="project?.garden?.title || ''"
           :goal-line="goalLine"
           :time-commitment="project?.time_commitment"
           :physical-wellness="physicalWellnessLabel"

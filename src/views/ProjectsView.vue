@@ -30,7 +30,7 @@ const statusFilterOptions = [
 ];
 const togglingId = ref(null);
 const showInterestModal = ref(false);
-const interestProject = ref({ id: null, title: '' });
+const interestProject = ref({ id: null, title: '', gardenTitle: '' });
 
 const pendingProjects = computed(() =>
   allProjects.value.filter(p => {
@@ -134,7 +134,7 @@ const handleInterest = (project) => {
   } else if (!isInterested(project)) {
     // Signed out: ask for an email. Once in, clicks do nothing; leaving
     // a project needs an account.
-    interestProject.value = { id: project.id, title: project.title };
+    interestProject.value = { id: project.id, title: project.title, gardenTitle: project.garden?.title || '' };
     showInterestModal.value = true;
   }
 };
@@ -264,6 +264,7 @@ const handleInterest = (project) => {
     v-model="showInterestModal"
     :project-id="interestProject.id"
     :project-title="interestProject.title"
+    :garden-title="interestProject.gardenTitle"
   />
 </template>
 

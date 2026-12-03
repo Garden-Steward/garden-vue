@@ -7,6 +7,8 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   projectId: { type: [String, Number], required: true },
   projectTitle: { type: String, default: '' },
+  // The project's garden; when set, offer to follow everything happening there.
+  gardenTitle: { type: String, default: '' },
   goalLine: { type: String, default: '' },
   timeCommitment: { type: String, default: '' },
   physicalWellness: { type: String, default: '' }
@@ -24,6 +26,7 @@ const alertStore = useAlertStore();
 const name = ref('');
 const email = ref('');
 const phone = ref('');
+const joinGarden = ref(false);
 const isSubmitting = ref(false);
 const isDone = ref(false);
 
@@ -36,6 +39,7 @@ watch(() => props.modelValue, (open) => {
     name.value = '';
     email.value = '';
     phone.value = '';
+    joinGarden.value = false;
     isDone.value = false;
   }
 });
@@ -49,7 +53,8 @@ const submit = async () => {
       {
         name: name.value.trim() || null,
         email: email.value.trim(),
-        phone: phone.value.trim() || null
+        phone: phone.value.trim() || null,
+        joinGarden: !!props.gardenTitle && joinGarden.value
       }
     );
     isDone.value = true;
@@ -104,6 +109,10 @@ const submit = async () => {
               <input v-model="name" type="text" placeholder="Your name" class="int-input" />
               <input v-model="email" type="email" placeholder="Email *" required class="int-input" />
               <input v-model="phone" type="tel" placeholder="Phone (optional, for SMS updates)" class="int-input" />
+              <label v-if="gardenTitle" class="flex items-start gap-2 text-sm cursor-pointer pt-1">
+                <input v-model="joinGarden" type="checkbox" class="mt-[3px] accent-[#86b153]" />
+                <span>I'm interested in all happenings at {{ gardenTitle }}</span>
+              </label>
             </div>
 
             <button type="submit" :disabled="!email.trim() || isSubmitting" class="int-btn mt-5">
