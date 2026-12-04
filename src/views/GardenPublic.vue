@@ -343,6 +343,10 @@ const getProjectHeroImage = (project) => {
   return getImageOrDefault(imageUrl);
 };
 
+// A project shows on the garden page only if it has a hero image.
+const hasProjectHeroImage = (p) =>
+  !!(p?.hero_image?.url || p?.hero_image?.formats?.medium?.url);
+
 // Get garden coordinates for map
 const gardenCoordinates = computed(() => {
   const attrs = garden.value;
@@ -413,7 +417,7 @@ const gardenStartedAt = computed(() => {
 const gardenProjectsList = computed(() => {
   const list = projects.value;
   if (!list || !Array.isArray(list)) return [];
-  return list.filter((p) => p?.id && isProjectPubliclyVisible(p));
+  return list.filter((p) => p?.id && isProjectPubliclyVisible(p) && hasProjectHeroImage(p));
 });
 
 /** Active (in-progress) projects, newest first. */
