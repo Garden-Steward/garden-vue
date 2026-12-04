@@ -510,6 +510,8 @@ const chipMonth = (dateString) =>
 const chipDay = (dateString) => (dateString ? new Date(dateString).getDate() : '');
 
 const gardenSinceLabel = computed(() => {
+  const foundedYear = garden.value?.founded_year;
+  if (foundedYear) return String(foundedYear);
   if (!gardenStartedAt.value) return '';
   return new Date(gardenStartedAt.value).toLocaleDateString('en-US', {
     month: 'long',
