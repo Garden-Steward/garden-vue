@@ -416,23 +416,22 @@ const gardenProjectsList = computed(() => {
   return list.filter((p) => p?.id && isProjectPubliclyVisible(p));
 });
 
-/** Active (in-progress) projects, featured first then most recent. */
+/** Active (in-progress) projects, newest first. */
 const activeProjects = computed(() => {
-  const byDate = (p) => (p.date_start ? new Date(p.date_start).getTime() : 0);
+  const byCreated = (p) =>
+    p.createdAt ? new Date(p.createdAt).getTime() : (p.date_start ? new Date(p.date_start).getTime() : 0);
   return gardenProjectsList.value
     .filter((p) => p.review_status === 'APPROVED')
-    .sort((a, b) => {
-      const featuredDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
-      return featuredDiff || byDate(b) - byDate(a);
-    });
+    .sort((a, b) => byCreated(b) - byCreated(a));
 });
 
-/** Finished projects, most recent first. */
+/** Finished projects, newest first. */
 const completedProjects = computed(() => {
-  const byDate = (p) => (p.date_start ? new Date(p.date_start).getTime() : 0);
+  const byCreated = (p) =>
+    p.createdAt ? new Date(p.createdAt).getTime() : (p.date_start ? new Date(p.date_start).getTime() : 0);
   return gardenProjectsList.value
     .filter((p) => p.review_status === 'COMPLETED')
-    .sort((a, b) => byDate(b) - byDate(a));
+    .sort((a, b) => byCreated(b) - byCreated(a));
 });
 
 const projectsToShow = ref(4);
