@@ -2,7 +2,7 @@
 import { storeToRefs } from 'pinia';
 import { ref, watch, computed, nextTick, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from "vue-router";
-import { useEventStore, useAlertStore, useProjectsStore, useGardenTaskStore } from '@/stores';
+import { useEventStore, useAlertStore, useProjectsStore, useGardenTaskStore, usePlantsStore } from '@/stores';
 import { relationKey } from '@/helpers';
 import Tiptap from '@/components/Tiptap.vue'
 import UserProfileDisplay from '@/components/UserProfileDisplay.vue'
@@ -23,6 +23,7 @@ import { briefToState, briefToPayload, briefEquals, briefHasContent, fetchBriefS
 const eventStore = useEventStore();
 const alertStore = useAlertStore();
 const projectsStore = useProjectsStore();
+const plantsStore = usePlantsStore();
 const gardenTaskStore = useGardenTaskStore();
 const route = useRoute()
 const router = useRouter()
@@ -164,6 +165,55 @@ const addPlanting = () => {
 const removePlanting = (index) => {
   event.value.planting = (event.value.planting || []).filter((_, i) => i !== index);
 };
+
+// Plants from the plants database (event↔plant relation). Like projects,
+// only offered when the backend returned `plants` on load, and saved with
+// the event as `{ set: [documentId] }`.
+const plantsSupported = computed(() => Array.isArray(originalEventData.value?.plants));
+const linkedPlants = computed(() => (Array.isArray(event.value?.plants) ? event.value.plants : []));
+const plantQuery = ref('');
+const plantResults = ref([]);
+const plantSearching = ref(false);
+let plantSearchTimer = null;
+let plantSearchSeq = 0;
+watch(plantQuery, (q) => {
+  clearTimeout(plantSearchTimer);
+  const term = q.trim();
+  if (term.length < 2) {
+    plantResults.value = [];
+    plantSearching.value = false;
+    return;
+  }
+  plantSearching.value = true;
+  plantSearchTimer = setTimeout(async () => {
+    const seq = ++plantSearchSeq;
+    try {
+      const found = await plantsStore.searchPlants(term);
+      if (seq === plantSearchSeq) plantResults.value = found;
+    } catch {
+      if (seq === plantSearchSeq) plantResults.value = [];
+    } finally {
+      if (seq === plantSearchSeq) plantSearching.value = false;
+    }
+  }, 250);
+});
+const plantOptions = computed(() => {
+  const linked = new Set(linkedPlants.value.map(relationKey));
+  return plantResults.value.filter((p) => !linked.has(relationKey(p)));
+});
+const addPlant = (plant) => {
+  if (!plant || !event.value) return;
+  event.value.plants = [...linkedPlants.value, plant];
+  plantQuery.value = '';
+  plantResults.value = [];
+};
+const addFirstPlant = () => addPlant(plantOptions.value[0]);
+const removePlant = (plant) => {
+  if (!event.value) return;
+  const key = relationKey(plant);
+  event.value.plants = linkedPlants.value.filter((p) => relationKey(p) !== key);
+};
+onBeforeUnmount(() => clearTimeout(plantSearchTimer));
 
 // Tasks for this day: garden tasks whose volunteer_day is this event. Linking
 // and unlinking save immediately on the task, not with the event.
@@ -477,6 +527,9 @@ const saveEvent = async (isAutoSave = false) => {
     // the relation, so an older backend can't wipe the links.
     if (projectsSupported.value && Array.isArray(src.projects)) {
       eventData.projects = { set: src.projects.map(relationKey) };
+    }
+    if (plantsSupported.value && Array.isArray(src.plants)) {
+      eventData.plants = { set: src.plants.map(relationKey) };
     }
 
     await eventStore.update(eventKey(), eventData)
@@ -857,6 +910,35 @@ onBeforeUnmount(() => {
                   </select>
                   <router-link v-if="gardenSlug" :to="`/manage/gardens/${gardenSlug}#tasks`" class="ep-link">New task</router-link>
                 </div>
+
+                <template v-if="plantsSupported">
+                  <h4 class="ep-h4">Plants we're working with</h4>
+                  <p class="ep-help">Harvesting, planting or tending a plant? Attach it from the plants database. The event page shows a plants section only when at least one is attached.</p>
+                  <ul v-if="linkedPlants.length" class="ep-tasks" data-testid="event-plants-linked">
+                    <li v-for="p in linkedPlants" :key="p.documentId || p.id" class="ep-task">
+                      <span class="ep-task-text">
+                        <span class="ep-task-title">{{ p.title }}</span>
+                        <span v-if="p.latin" class="ep-task-meta"><em>{{ p.latin }}</em></span>
+                      </span>
+                      <button type="button" class="ep-remove" :aria-label="`Take ${p.title} off this event`" @click="removePlant(p)">Remove</button>
+                    </li>
+                  </ul>
+                  <p v-else class="ep-empty">No plants attached.</p>
+                  <form class="ep-row" @submit.prevent="addFirstPlant">
+                    <label for="ep-plant-search" class="sr-only">Search the plants database</label>
+                    <input id="ep-plant-search" v-model="plantQuery" type="search" class="ep-input" placeholder="Search plants, e.g. sunchoke" autocomplete="off" />
+                  </form>
+                  <ul v-if="plantQuery.trim().length >= 2" class="ep-plant-results" role="listbox" aria-label="Matching plants">
+                    <li v-if="plantSearching && !plantOptions.length" class="ep-empty">Searching…</li>
+                    <li v-else-if="!plantOptions.length" class="ep-empty">No matching plants.</li>
+                    <li v-for="p in plantOptions" :key="p.documentId || p.id">
+                      <button type="button" class="ep-plant-option" @click="addPlant(p)">
+                        <span class="ep-task-title">{{ p.title }}</span>
+                        <span v-if="p.latin" class="ep-task-meta"><em>{{ p.latin }}</em></span>
+                      </button>
+                    </li>
+                  </ul>
+                </template>
 
                 <template v-if="plantingSupported">
                   <h4 class="ep-h4">Going in the ground</h4>
@@ -1288,6 +1370,38 @@ html.dark .event-editor .tooltip-icon {
   cursor: pointer;
 }
 
+.event-editor .ep-plant-results {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px;
+  border: 1px solid #e2dccb;
+  border-radius: 8px;
+}
+
+.event-editor .ep-plant-results .ep-empty {
+  padding: 8px 10px;
+}
+
+.event-editor .ep-plant-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-editor .ep-plant-option:hover,
+.event-editor .ep-plant-option:focus-visible {
+  background-color: #f3ece0;
+}
+
 .event-editor .ep-row {
   display: flex;
   flex-wrap: wrap;
@@ -1414,6 +1528,15 @@ html.dark .event-editor .ep-input {
 html.dark .event-editor .ep-chip {
   background-color: #344a34;
   color: #c5d4b8;
+}
+
+html.dark .event-editor .ep-plant-results {
+  border-color: #3d4d36;
+}
+
+html.dark .event-editor .ep-plant-option:hover,
+html.dark .event-editor .ep-plant-option:focus-visible {
+  background-color: #344a34;
 }
 
 html.dark .event-editor .ep-chip-x:hover {

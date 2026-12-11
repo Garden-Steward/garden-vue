@@ -168,6 +168,24 @@ export const usePlantsStore = defineStore({
         },
 
         /**
+         * Search plants by common or latin name for a picker. Returns the
+         * matches without touching the catalog list state.
+         */
+        async searchPlants(query, limit = 8) {
+            const q = (query || '').trim();
+            if (!q) return [];
+            const params = new URLSearchParams();
+            params.set('pagination[pageSize]', String(limit));
+            params.set('sort[0]', 'title:asc');
+            ['title', 'latin', 'slug', 'type'].forEach((f, i) => params.set(`fields[${i}]`, f));
+            params.set('populate[0]', 'clipart');
+            params.set('filters[$or][0][title][$containsi]', q);
+            params.set('filters[$or][1][latin][$containsi]', q);
+            const res = await fetchWrapper.get(`${baseUrl}?${params.toString()}`);
+            return Array.isArray(res?.data) ? res.data : [];
+        },
+
+        /**
          * Initial load (idempotent — only fetches if plants array is empty).
          */
         async ensureLoaded() {

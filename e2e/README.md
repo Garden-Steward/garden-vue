@@ -34,5 +34,7 @@ seed data, so a fresh start is safest.
   interest-form account; phone reaches the text-code step.
 - `task-signup.spec.js` — task sign-up by email (code sign-in, then signed up)
   and by phone (text flow).
+- `event-plants.spec.js` — plants attached to an event show on its page (and
+  no section when none are); a manager attaches one in the event editor.
 
 Run these before pushing changes to sign-in, sign-up or interest flows.
