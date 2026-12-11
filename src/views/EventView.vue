@@ -154,6 +154,16 @@ const tasks = computed(() => (Array.isArray(event.value?.event_tasks) ? event.va
 const plantings = computed(() => (Array.isArray(event.value?.planting) ? event.value.planting : [])
   .map((p) => p.plant_name).filter(Boolean));
 
+// Plants from the plants database attached to this event (harvest, planting,
+// tending). The section only shows when at least one is attached.
+const eventPlants = computed(() => (Array.isArray(event.value?.plants) ? event.value.plants : [])
+  .filter((p) => p && p.title));
+const plantThumb = (p) => {
+  const img = p.clipart || (Array.isArray(p.images) ? p.images[0] : null);
+  if (!img) return null;
+  return img.formats?.thumbnail?.url || img.formats?.small?.url || img.url || null;
+};
+
 const TASK_ICONS = { Planting: 'leaf', Harvest: 'leaf', Water: 'drop', Weeding: 'fork', General: 'house' };
 const taskIcon = (t) => TASK_ICONS[t.type] || 'house';
 
@@ -365,6 +375,28 @@ const rsvpEvent = async () => {
               <div v-if="plantings.length" class="ev-chips">
                 <span class="gp-label">Going in the ground</span>
                 <span v-for="p in plantings" :key="p" class="ev-chip">{{ p }}</span>
+              </div>
+            </section>
+
+            <section v-if="eventPlants.length" class="gp-section" data-testid="event-plants">
+              <h2 class="gp-h2">{{ isEventPast ? 'Plants we worked with' : "Plants we'll work with" }}</h2>
+              <div class="ev-plant-grid">
+                <component
+                  :is="p.slug ? 'router-link' : 'div'"
+                  v-for="p in eventPlants"
+                  :key="p.documentId || p.id"
+                  :to="p.slug ? `/plants/${p.slug}` : undefined"
+                  class="ev-plant"
+                >
+                  <img v-if="plantThumb(p)" :src="plantThumb(p)" alt="" class="ev-plant-img" loading="lazy" />
+                  <span v-else class="ev-task-icon ev-plant-img" aria-hidden="true">
+                    <svg class="gp-icon" viewBox="0 0 24 24"><path d="M12 21V11" /><path d="M12 11C12 6 8 4 4 4c0 5 3 7 8 7z" /><path d="M12 13c0-4 3-6 8-6 0 4-3 6-8 6z" /></svg>
+                  </span>
+                  <span class="ev-task-text">
+                    <span class="ev-task-title">{{ p.title }}</span>
+                    <span v-if="p.latin" class="ev-plant-latin">{{ p.latin }}</span>
+                  </span>
+                </component>
               </div>
             </section>
 
@@ -905,6 +937,53 @@ a.ev-task:hover {
 .dark .ev-chip {
   background-color: #344a34;
   color: #c5d4b8;
+}
+
+/* Plants attached to the event */
+.ev-plant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.ev-plant,
+a.ev-plant:hover {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid #c8d0c0;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.ev-plant:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.dark .ev-plant {
+  border-color: #3d4d36;
+  background-color: #344a34;
+}
+
+.ev-plant-img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  background-color: #f3ece0;
+}
+
+.ev-plant-latin {
+  font-size: 0.875rem;
+  font-style: italic;
+  color: #4b5563;
+}
+
+.dark .ev-plant-latin {
+  color: #d0d0d0;
 }
 
 /* Agenda timeline */

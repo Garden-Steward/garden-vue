@@ -13,6 +13,8 @@ const eventPopulate = 'populate[recurring_template]=true&populate[confirmed]=tru
 // Only requested when the loaded event carried `projects` (i.e. the backend
 // has the relation) — an older backend 400s on the unknown populate key.
 const projectsPopulate = '&populate[projects][populate][hero_image]=true&populate[projects][populate][garden]=true';
+// Same rule for the event↔plant relation: only when the loaded event had `plants`.
+const plantsPopulate = '&populate[plants][populate][clipart]=true&populate[plants][populate][images]=true';
 
 export const useEventStore = defineStore({
     id: 'event',
@@ -264,7 +266,8 @@ export const useEventStore = defineStore({
                 ? this.event.documentId
                 : id;
 
-            const populate = Array.isArray(this.event?.projects) ? eventPopulate + projectsPopulate : eventPopulate;
+            let populate = Array.isArray(this.event?.projects) ? eventPopulate + projectsPopulate : eventPopulate;
+            if (Array.isArray(this.event?.plants)) populate += plantsPopulate;
             return fetchWrapper.put(`${baseUrl}/${documentId}?${populate}`, { data: data })
                 .then(res => {
                     this.volunteerDay = res.data;
