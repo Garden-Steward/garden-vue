@@ -5,6 +5,538 @@
   },
   "hosting": {
     "public": "dist",
+    "redirects": [
+      {
+        "source": "/blog/100-years-from-now",
+        "destination": "https://journal.steward.garden/right-relation/100-years-from-now",
+        "type": 302
+      },
+      {
+        "source": "/blog/a-rose-hips-encounter",
+        "destination": "https://journal.steward.garden/field-notes/a-rose-hips-encounter",
+        "type": 302
+      },
+      {
+        "source": "/blog/abundance-to-give",
+        "destination": "https://journal.steward.garden/right-relation/abundance-to-give",
+        "type": 302
+      },
+      {
+        "source": "/blog/apple-thinnig",
+        "destination": "https://journal.steward.garden/field-notes/apple-thinnig",
+        "type": 302
+      },
+      {
+        "source": "/blog/apricot-looks-weird",
+        "destination": "https://journal.steward.garden/field-notes/apricot-looks-weird",
+        "type": 302
+      },
+      {
+        "source": "/blog/barkskin",
+        "destination": "https://journal.steward.garden/field-notes/barkskin",
+        "type": 302
+      },
+      {
+        "source": "/blog/beautifying-our-community-cleanup-day-and-chinese-new-year-preparations",
+        "destination": "https://journal.steward.garden/right-relation/beautifying-our-community-cleanup-day-and-chinese-new-year-preparations",
+        "type": 302
+      },
+      {
+        "source": "/blog/beauty-edibility",
+        "destination": "https://journal.steward.garden/field-notes/beauty-edibility",
+        "type": 302
+      },
+      {
+        "source": "/blog/blackberry-flowers",
+        "destination": "https://journal.steward.garden/field-notes/blackberry-flowers",
+        "type": 302
+      },
+      {
+        "source": "/blog/building-the-revolution-takes-money-and-bioregional-financing-facilities-might-be-the-answer",
+        "destination": "https://journal.steward.garden/right-relation/building-the-revolution-takes-money-and-bioregional-financing-facilities-might-b",
+        "type": 302
+      },
+      {
+        "source": "/blog/cabbage-fermentation",
+        "destination": "https://journal.steward.garden/field-notes/cabbage-fermentation",
+        "type": 302
+      },
+      {
+        "source": "/blog/can-we-use-ai-to-heal-instead-of-extract",
+        "destination": "https://journal.steward.garden/right-relation/can-we-use-ai-to-heal-instead-of-extract",
+        "type": 302
+      },
+      {
+        "source": "/blog/commonwealth-city-8-roles-municipal-government-abundance",
+        "destination": "https://journal.steward.garden/visions/commonwealth-city-8-roles-municipal-government-abundance",
+        "type": 302
+      },
+      {
+        "source": "/blog/community-gardens",
+        "destination": "https://journal.steward.garden/right-relation/community-gardens",
+        "type": 302
+      },
+      {
+        "source": "/blog/community-hub-board",
+        "destination": "https://journal.steward.garden/right-relation/community-hub-board",
+        "type": 302
+      },
+      {
+        "source": "/blog/curating-the-elders",
+        "destination": "https://journal.steward.garden/right-relation/curating-the-elders",
+        "type": 302
+      },
+      {
+        "source": "/blog/cycles-life-an-ode",
+        "destination": "https://journal.steward.garden/right-relation/cycles-life-an-ode",
+        "type": 302
+      },
+      {
+        "source": "/blog/daily-breakdown",
+        "destination": "https://journal.steward.garden/right-relation/daily-breakdown",
+        "type": 302
+      },
+      {
+        "source": "/blog/decentralized-urban-garden",
+        "destination": "https://journal.steward.garden/right-relation/decentralized-urban-garden",
+        "type": 302
+      },
+      {
+        "source": "/blog/digging-deep-youth",
+        "destination": "https://journal.steward.garden/field-notes/digging-deep-youth",
+        "type": 302
+      },
+      {
+        "source": "/blog/edible-pathways",
+        "destination": "https://journal.steward.garden/right-relation/edible-pathways",
+        "type": 302
+      },
+      {
+        "source": "/blog/elderflower-elixir",
+        "destination": "https://journal.steward.garden/field-notes/elderflower-elixir",
+        "type": 302
+      },
+      {
+        "source": "/blog/events-08-20",
+        "destination": "https://journal.steward.garden/right-relation/events-08-20",
+        "type": 302
+      },
+      {
+        "source": "/blog/garden-challenges",
+        "destination": "https://journal.steward.garden/field-notes/garden-challenges",
+        "type": 302
+      },
+      {
+        "source": "/blog/garden-nodes",
+        "destination": "https://journal.steward.garden/right-relation/garden-nodes",
+        "type": 302
+      },
+      {
+        "source": "/blog/geese-seaweed",
+        "destination": "https://journal.steward.garden/right-relation/geese-seaweed",
+        "type": 302
+      },
+      {
+        "source": "/blog/group-harvests",
+        "destination": "https://journal.steward.garden/right-relation/group-harvests",
+        "type": 302
+      },
+      {
+        "source": "/blog/growth-in-motion-when-everything-clicks",
+        "destination": "https://journal.steward.garden/field-notes/growth-in-motion-when-everything-clicks",
+        "type": 302
+      },
+      {
+        "source": "/blog/honoring-our-medicine-givers",
+        "destination": "https://journal.steward.garden/right-relation/honoring-our-medicine-givers",
+        "type": 302
+      },
+      {
+        "source": "/blog/hundred-years-out-utopian-vision",
+        "destination": "https://journal.steward.garden/visions/hundred-years-out-utopian-vision",
+        "type": 302
+      },
+      {
+        "source": "/blog/land-back-just-went-institutional",
+        "destination": "https://journal.steward.garden/right-relation/land-back-just-went-institutional",
+        "type": 302
+      },
+      {
+        "source": "/blog/lessons-nature",
+        "destination": "https://journal.steward.garden/field-notes/lessons-nature",
+        "type": 302
+      },
+      {
+        "source": "/blog/life-alters-life",
+        "destination": "https://journal.steward.garden/right-relation/life-alters-life",
+        "type": 302
+      },
+      {
+        "source": "/blog/lions-tail",
+        "destination": "https://journal.steward.garden/field-notes/lions-tail",
+        "type": 302
+      },
+      {
+        "source": "/blog/make-it-earth-pt-1",
+        "destination": "https://journal.steward.garden/right-relation/make-it-earth-pt-1",
+        "type": 302
+      },
+      {
+        "source": "/blog/miracle-of-decomposition",
+        "destination": "https://journal.steward.garden/field-notes/miracle-of-decomposition",
+        "type": 302
+      },
+      {
+        "source": "/blog/mold-the-wildness",
+        "destination": "https://journal.steward.garden/right-relation/mold-the-wildness",
+        "type": 302
+      },
+      {
+        "source": "/blog/more-than-capitalism",
+        "destination": "https://journal.steward.garden/right-relation/more-than-capitalism",
+        "type": 302
+      },
+      {
+        "source": "/blog/nettle-patch-1",
+        "destination": "https://journal.steward.garden/right-relation/nettle-patch-1",
+        "type": 302
+      },
+      {
+        "source": "/blog/power-low-fruit",
+        "destination": "https://journal.steward.garden/field-notes/power-low-fruit",
+        "type": 302
+      },
+      {
+        "source": "/blog/practice-visualizing-it",
+        "destination": "https://journal.steward.garden/right-relation/practice-visualizing-it",
+        "type": 302
+      },
+      {
+        "source": "/blog/pruning-purpose-dwarf",
+        "destination": "https://journal.steward.garden/field-notes/pruning-purpose-dwarf",
+        "type": 302
+      },
+      {
+        "source": "/blog/returning-to-elder",
+        "destination": "https://journal.steward.garden/right-relation/returning-to-elder",
+        "type": 302
+      },
+      {
+        "source": "/blog/rose-hips",
+        "destination": "https://journal.steward.garden/field-notes/rose-hips",
+        "type": 302
+      },
+      {
+        "source": "/blog/scrap-wood-zero-waste",
+        "destination": "https://journal.steward.garden/right-relation/scrap-wood-zero-waste",
+        "type": 302
+      },
+      {
+        "source": "/blog/sea-buckthorn-machines",
+        "destination": "https://journal.steward.garden/visions/sea-buckthorn-machines",
+        "type": 302
+      },
+      {
+        "source": "/blog/silent-dialogue",
+        "destination": "https://journal.steward.garden/right-relation/silent-dialogue",
+        "type": 302
+      },
+      {
+        "source": "/blog/simple-uses-of-plants",
+        "destination": "https://journal.steward.garden/field-notes/simple-uses-of-plants",
+        "type": 302
+      },
+      {
+        "source": "/blog/small-acts-poop",
+        "destination": "https://journal.steward.garden/right-relation/small-acts-poop",
+        "type": 302
+      },
+      {
+        "source": "/blog/street-conversations",
+        "destination": "https://journal.steward.garden/right-relation/street-conversations",
+        "type": 302
+      },
+      {
+        "source": "/blog/strength-in-socioeconomic-diversity",
+        "destination": "https://journal.steward.garden/right-relation/strength-in-socioeconomic-diversity",
+        "type": 302
+      },
+      {
+        "source": "/blog/succession",
+        "destination": "https://journal.steward.garden/right-relation/succession",
+        "type": 302
+      },
+      {
+        "source": "/blog/sun-teas",
+        "destination": "https://journal.steward.garden/field-notes/sun-teas",
+        "type": 302
+      },
+      {
+        "source": "/blog/task-instructions-in-garden-steward",
+        "destination": "https://journal.steward.garden/right-relation/task-instructions-in-garden-steward",
+        "type": 302
+      },
+      {
+        "source": "/blog/the-250-bee-solution-why-native-pollinators-change-everything",
+        "destination": "https://journal.steward.garden/right-relation/the-250-bee-solution-why-native-pollinators-change-everything",
+        "type": 302
+      },
+      {
+        "source": "/blog/the-dryer-that-kept-august",
+        "destination": "https://journal.steward.garden/visions/the-dryer-that-kept-august",
+        "type": 302
+      },
+      {
+        "source": "/blog/the-hoot-of-wilderness",
+        "destination": "https://journal.steward.garden/right-relation/the-hoot-of-wilderness",
+        "type": 302
+      },
+      {
+        "source": "/blog/the-inviting-park",
+        "destination": "https://journal.steward.garden/right-relation/the-inviting-park",
+        "type": 302
+      },
+      {
+        "source": "/blog/the-tool-library",
+        "destination": "https://journal.steward.garden/visions/the-tool-library",
+        "type": 302
+      },
+      {
+        "source": "/blog/throwing-a-block-party",
+        "destination": "https://journal.steward.garden/right-relation/throwing-a-block-party",
+        "type": 302
+      },
+      {
+        "source": "/blog/turn-the-compost",
+        "destination": "https://journal.steward.garden/field-notes/turn-the-compost",
+        "type": 302
+      },
+      {
+        "source": "/blog/under-the-big-ones",
+        "destination": "https://journal.steward.garden/right-relation/under-the-big-ones",
+        "type": 302
+      },
+      {
+        "source": "/blog/use-the-bounty",
+        "destination": "https://journal.steward.garden/field-notes/use-the-bounty",
+        "type": 302
+      },
+      {
+        "source": "/blog/utility-pomelo",
+        "destination": "https://journal.steward.garden/right-relation/utility-pomelo",
+        "type": 302
+      },
+      {
+        "source": "/blog/webs-of-existence",
+        "destination": "https://journal.steward.garden/right-relation/webs-of-existence",
+        "type": 302
+      },
+      {
+        "source": "/blog/what-90-years-of-spruce-taught-us",
+        "destination": "https://journal.steward.garden/field-notes/what-90-years-of-spruce-taught-us",
+        "type": 302
+      },
+      {
+        "source": "/blog/what-s-emerging-april-2026-trends-in-earth-connection-and-community-land",
+        "destination": "https://journal.steward.garden/right-relation/what-s-emerging-april-2026-trends-in-earth-connection-and-community-land",
+        "type": 302
+      },
+      {
+        "source": "/blog/what-s-emerging-how-land-stewardship-is-becoming-justice-work",
+        "destination": "https://journal.steward.garden/right-relation/what-s-emerging-how-land-stewardship-is-becoming-justice-work",
+        "type": 302
+      },
+      {
+        "source": "/blog/what-s-emerging-may-2026-trends-in-earth-connection-and-community-land",
+        "destination": "https://journal.steward.garden/right-relation/what-s-emerging-may-2026-trends-in-earth-connection-and-community-land",
+        "type": 302
+      },
+      {
+        "source": "/blog/with-a-group",
+        "destination": "https://journal.steward.garden/right-relation/with-a-group",
+        "type": 302
+      },
+      {
+        "source": "/blog/wood-shed-material-commons",
+        "destination": "https://journal.steward.garden/visions/wood-shed-material-commons",
+        "type": 302
+      },
+      {
+        "source": "/blog/your-neighbors-land",
+        "destination": "https://journal.steward.garden/right-relation/your-neighbors-land",
+        "type": 302
+      },
+      {
+        "source": "/blog/**",
+        "destination": "https://journal.steward.garden",
+        "type": 302
+      },
+      {
+        "source": "/blog",
+        "destination": "https://journal.steward.garden",
+        "type": 302
+      },
+      {
+        "source": "/verify-email",
+        "destination": "https://gardensteward.org/login",
+        "type": 302
+      },
+      {
+        "source": "/set-password",
+        "destination": "https://gardensteward.org/login",
+        "type": 302
+      },
+      {
+        "source": "/oauth/**",
+        "destination": "https://gardensteward.org/login",
+        "type": 302
+      },
+      {
+        "source": "/home",
+        "destination": "https://gardensteward.org/me",
+        "type": 302
+      },
+      {
+        "source": "/join",
+        "destination": "https://gardensteward.org/gardens",
+        "type": 302
+      },
+      {
+        "source": "/contribute",
+        "destination": "https://gardensteward.org/projects",
+        "type": 302
+      },
+      {
+        "source": "/alerts/**",
+        "destination": "https://gardensteward.org/",
+        "type": 302
+      },
+      {
+        "source": "/gardens/:slug/tasks/:id",
+        "destination": "https://gardensteward.org/gardens/:slug/tasks",
+        "type": 302
+      },
+      {
+        "source": "/manage/gardens/:slug/**",
+        "destination": "https://gardensteward.org/workspace/gardens/:slug",
+        "type": 302
+      },
+      {
+        "source": "/manage/gardens/:slug",
+        "destination": "https://gardensteward.org/workspace/gardens/:slug",
+        "type": 302
+      },
+      {
+        "source": "/manage/plant/:slug",
+        "destination": "https://gardensteward.org/plants/:slug",
+        "type": 302
+      },
+      {
+        "source": "/manage/**",
+        "destination": "https://gardensteward.org/workspace",
+        "type": 302
+      },
+      {
+        "source": "/manage",
+        "destination": "https://gardensteward.org/workspace",
+        "type": 302
+      },
+      {
+        "source": "/d/:id",
+        "destination": "https://gardensteward.org/d/:id",
+        "type": 302
+      },
+      {
+        "source": "/i/:slug",
+        "destination": "https://gardensteward.org/i/:slug",
+        "type": 302
+      },
+      {
+        "source": "/plants/:slug",
+        "destination": "https://gardensteward.org/plants/:slug",
+        "type": 302
+      },
+      {
+        "source": "/projects/:slug",
+        "destination": "https://gardensteward.org/projects/:slug",
+        "type": 302
+      },
+      {
+        "source": "/gardens/:slug/p/:project",
+        "destination": "https://gardensteward.org/gardens/:slug/p/:project",
+        "type": 302
+      },
+      {
+        "source": "/gardens/:slug/tasks",
+        "destination": "https://gardensteward.org/gardens/:slug/tasks",
+        "type": 302
+      },
+      {
+        "source": "/gardens/:slug",
+        "destination": "https://gardensteward.org/gardens/:slug",
+        "type": 302
+      },
+      {
+        "source": "/about",
+        "destination": "https://gardensteward.org/about",
+        "type": 302
+      },
+      {
+        "source": "/events",
+        "destination": "https://gardensteward.org/events",
+        "type": 302
+      },
+      {
+        "source": "/gardens",
+        "destination": "https://gardensteward.org/gardens",
+        "type": 302
+      },
+      {
+        "source": "/help",
+        "destination": "https://gardensteward.org/help",
+        "type": 302
+      },
+      {
+        "source": "/login",
+        "destination": "https://gardensteward.org/login",
+        "type": 302
+      },
+      {
+        "source": "/manifesto",
+        "destination": "https://gardensteward.org/manifesto",
+        "type": 302
+      },
+      {
+        "source": "/map",
+        "destination": "https://gardensteward.org/map",
+        "type": 302
+      },
+      {
+        "source": "/plants",
+        "destination": "https://gardensteward.org/plants",
+        "type": 302
+      },
+      {
+        "source": "/privacy",
+        "destination": "https://gardensteward.org/privacy",
+        "type": 302
+      },
+      {
+        "source": "/projects",
+        "destination": "https://gardensteward.org/projects",
+        "type": 302
+      },
+      {
+        "source": "/",
+        "destination": "https://gardensteward.org/",
+        "type": 302
+      },
+      {
+        "source": "/index.html",
+        "destination": "https://gardensteward.org/",
+        "type": 302
+      }
+    ],
     "rewrites": [
       {
         "source": "**",
